@@ -8,4 +8,4 @@ Project kelompok Basis Data.
 - Monkey D Desta
 
 ## Test
-- Monkey D Desta 
+- Monkey D Desta ganteng

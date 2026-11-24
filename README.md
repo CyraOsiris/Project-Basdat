@@ -9,4 +9,4 @@ Project kelompok Basis Data.
 
 ## Test
 - Monkey D Desta ganteng
-- Vansky ganteng 
+- Vansky ganteng cinta gita

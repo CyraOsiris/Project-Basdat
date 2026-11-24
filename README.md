@@ -1,0 +1,8 @@
+# Project Basdat
+
+Project kelompok Basis Data.
+
+## Members
+- Cyra Osiris
+- Vansky
+- Monkey D Desta

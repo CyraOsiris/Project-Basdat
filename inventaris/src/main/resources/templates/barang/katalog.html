@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Katalog Barang | Inventaris</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">▣</div>
+                <h1>Inventaris</h1>
+            </div>
+
+            <nav class="navigation">
+
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">⌂</span>
+                    <span>Beranda</span>
+                </a>
+
+                <a href="#" class="nav-item active">
+                    <span class="nav-icon">▣</span>
+                    <span>Katalog Barang</span>
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">▤</span>
+                    <span>Peminjaman</span>
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">◷</span>
+                    <span>Riwayat</span>
+                </a>
+
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">♙</span>
+                    <span>Profil</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">⇥</span>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <p> Sistem Inventaris Peminjaman Barang</p>
+                </div>
+
+                <div class="user-info">
+
+                    <button class="notification" type="button">
+                        ♧
+                    </button>
+
+                    <div class="user-avatar">
+                        MD
+                    </div>
+
+                    <span class="user-name">
+                        Made Desta
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- CATALOG CONTENT -->
+            <section class="catalog-section">
+
+                <!-- PAGE HEADING -->
+                <div class="page-heading">
+
+                    <h2>Katalog Barang</h2>
+
+                    <p>
+                        Cari dan pilih barang yang ingin Anda pinjam
+                    </p>
+
+                </div>
+
+
+                <!-- SEARCH BAR -->
+                <div class="search-container">
+
+                    <div class="search-box">
+
+                        <span class="search-icon">⌕</span>
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Cari nama barang..."
+                        >
+
+                    </div>
+
+                    <button
+                        class="filter-button"
+                        id="filterButton"
+                        type="button"
+                    >
+                        ☷ Filter
+                    </button>
+
+                </div>
+
+
+                <!-- CATEGORY AND SORT -->
+                <div class="catalog-toolbar">
+
+                    <div class="category-list">
+
+                        <button
+                            class="category-btn active"
+                            data-category="Semua"
+                            type="button"
+                        >
+                            Semua
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Elektronik"
+                            type="button"
+                        >
+                            Elektronik
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Peralatan Kantor"
+                            type="button"
+                        >
+                            Peralatan Kantor
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Furniture"
+                            type="button"
+                        >
+                            Furniture
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="Lainnya"
+                            type="button"
+                        >
+                            Lainnya
+                        </button>
+
+                    </div>
+
+
+                    <!-- SORT -->
+                    <div class="sort-container">
+
+                        <label for="sortSelect">
+                            Urutkan:
+                        </label>
+
+                        <select id="sortSelect">
+
+                            <option value="default">
+                                Default
+                            </option>
+
+                            <option value="stock-high">
+                                Stok Terbanyak
+                            </option>
+
+                            <option value="stock-low">
+                                Stok Tersedikit
+                            </option>
+
+                            <option value="name">
+                                Nama Barang
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PRODUCT GRID -->
+                <div class="product-grid" id="productGrid">
+
+                    <!-- Kartu barang akan dibuat melalui JavaScript -->
+
+                </div>
+
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+<!-- MODAL DETAIL BARANG -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-content">
+
+        <button class="modal-close" id="closeModal">&times;</button>
+
+        <div class="modal-image" id="modalImage"></div>
+
+        <div class="modal-body">
+            <span class="product-status" id="modalStatus"></span>
+
+            <h2 id="modalName">Nama Barang</h2>
+
+            <div class="modal-details">
+                <p>Merek: <strong id="modalBrand"></strong></p>
+                <p>Tipe: <strong id="modalType"></strong></p>
+                <p>Kategori: <strong id="modalCategory"></strong></p>
+                <p>Kondisi: <strong id="modalCondition"></strong></p>
+                <p>Stok: <strong id="modalStock"></strong></p>
+                <p>Tarif: <strong id="modalPrice"></strong></p>
+            </div>
+
+            <button class="borrow-button" id="modalBorrowButton">
+                Ajukan Peminjaman
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- JAVASCRIPT -->
+    <script src="/js/katalog.js"></script>
+
+</body>
+</html>

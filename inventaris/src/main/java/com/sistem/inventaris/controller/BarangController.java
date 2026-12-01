@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
 import com.sistem.inventaris.model.Barang;
 import com.sistem.inventaris.model.KategoriBarang;
 import com.sistem.inventaris.repository.KategoriBarangRepository;
@@ -29,18 +30,20 @@ public class BarangController {
         this.kategoriBarangRepository = kategoriBarangRepository;
     }
 
-    // Menampilkan daftar barang
+    // Menampilkan katalog barang
     @GetMapping("/barang")
     public String index(
             @RequestParam(required = false) String keyword,
             Model model) {
 
-        model.addAttribute("daftarBarang",
-                barangService.searchBarang(keyword));
+        model.addAttribute(
+                "daftarBarang",
+                barangService.searchBarang(keyword)
+        );
 
         model.addAttribute("keyword", keyword);
 
-        return "barang/index";
+        return "barang/katalog";
     }
 
     // Menampilkan form tambah barang

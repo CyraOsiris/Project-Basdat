@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Konfigurasi lokal berisi hash PIN petugas
+application-local.properties

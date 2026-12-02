@@ -31,7 +31,7 @@ public class BarangController {
     }
 
     // Menampilkan katalog barang
-    @GetMapping("/barang")
+    @GetMapping({"/barang", "/inventarisHMJTI"})
     public String index(
             @RequestParam(required = false) String keyword,
             Model model) {
@@ -47,7 +47,7 @@ public class BarangController {
     }
 
     // Menampilkan form tambah barang
-    @GetMapping("/barang/tambah")
+    @GetMapping({"/barang/tambah", "/inventarisHMJTI/tambah"})
     public String tambah(Model model) {
 
         model.addAttribute("barang", new Barang());
@@ -61,7 +61,7 @@ public class BarangController {
     }
 
     // Menampilkan form edit barang
-    @GetMapping("/barang/edit/{id}")
+    @GetMapping({"/barang/edit/{id}", "/inventarisHMJTI/edit/{id}"})
     public String edit(
             @PathVariable Integer id,
             Model model) {
@@ -79,21 +79,21 @@ public class BarangController {
     }
 
     // Menyimpan barang
-    @PostMapping("/barang/simpan")
+    @PostMapping({"/barang/simpan", "/inventarisHMJTI/simpan"})
     public String simpan(
             @ModelAttribute("barang") Barang barang) {
 
         barangService.saveBarang(barang);
 
-        return "redirect:/barang";
+        return "redirect:/inventarisHMJTI";
     }
 
     // Menghapus barang
-    @PostMapping("/barang/hapus/{id}")
+    @PostMapping({"/barang/hapus/{id}", "/inventarisHMJTI/hapus/{id}"})
     public String hapus(@PathVariable Integer id) {
 
         barangService.deleteBarang(id);
 
-        return "redirect:/barang";
+        return "redirect:/inventarisHMJTI";
     }
 }

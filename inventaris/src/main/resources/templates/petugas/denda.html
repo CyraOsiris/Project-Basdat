@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Denda Peminjaman | Portal Petugas</title>
+  <link rel="stylesheet" th:href="@{/css/petugas-portal.css}">
+  <style>
+    .fine-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(105deg,#57339f,#7a59c4);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:22px;box-shadow:0 12px 25px rgba(91,58,164,.12)}
+    .fine-summary-main{display:flex;align-items:center;gap:13px}.fine-summary strong{display:block;font:800 25px/1.1 Manrope,sans-serif}.fine-summary small{display:block;color:#ded3fa;font-size:11px;margin-top:5px}.fine-summary-total{text-align:right}.fine-summary-total span{display:block;font-size:10px;color:#ded3fa;margin-bottom:5px}.fine-summary-total b{font-size:22px}
+    .fine-table td{vertical-align:middle}.fine-money{font-weight:800;color:#4c3b75;white-space:nowrap}.fine-note{background:#f7f4ff;border:1px solid #ece5fb;color:#776b91;border-radius:12px;padding:13px 16px;font-size:11px;line-height:1.7;margin-bottom:18px}.fine-actions form{margin:0}.fine-paid-date{display:block;font-size:9px;color:#9a93aa;margin-top:4px}
+    @media(max-width:680px){.fine-summary{align-items:flex-start;flex-direction:column}.fine-summary-total{text-align:left}.fine-summary strong{font-size:23px}}
+  </style>
+</head>
+<body class="dashboard-page">
+<div class="dashboard-layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand-lockup sidebar-brand" th:href="@{/petugas/dashboard}"><span class="brand-mark">i</span><span>INVENTARIS<span class="brand-sub">HMJ TEKNIK INFORMATIKA</span></span></a>
+    <div class="sidebar-label">MENU UTAMA</div>
+    <nav class="side-nav">
+      <a class="side-link" th:href="@{/petugas/dashboard}"><span class="nav-icon">▦</span><span>Dashboard</span></a>
+      <a class="side-link" th:href="@{/petugas/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Kelola Barang</span></a>
+      <a class="side-link" th:href="@{/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Katalog Konsumen</span><span class="side-external">↗</span></a>
+      <a class="side-link" th:href="@{/inventarisHMJTI/tambah}"><span class="nav-icon">＋</span><span>Tambah Barang</span></a>
+      <a class="side-link" th:href="@{/petugas/pengajuan}"><span class="nav-icon">▣</span><span>Pengajuan</span></a>
+      <a class="side-link" th:href="@{/petugas/pengembalian}"><span class="nav-icon">↩</span><span>Pengembalian</span></a>
+      <a class="side-link active" th:href="@{/petugas/denda}"><span class="nav-icon">＄</span><span>Denda</span></a>
+    </nav>
+    <div class="sidebar-divider"></div><div class="sidebar-label">AKUN</div>
+    <a class="side-link" th:href="@{/petugas/logout}"><span class="nav-icon">⇥</span><span>Keluar</span></a>
+    <div class="sidebar-bottom-card"><div class="sidebar-mini-icon">✦</div><strong>Administrasi denda</strong><p>Konfirmasi pembayaran setelah diterima petugas.</p><span class="mini-card-spark">✧</span></div>
+    <div class="sidebar-footer">Sistem Inventaris HMJ TI <span>v1.0</span></div>
+  </aside>
+  <main class="dashboard-main">
+    <header class="topbar"><button class="mobile-menu" type="button" data-sidebar-toggle aria-label="Buka menu">☰</button><div class="breadcrumb">Portal Petugas <span>/</span> <a th:href="@{/petugas/dashboard}">Dashboard</a> <span>/</span> <strong>Denda</strong></div><div class="topbar-right"><span class="today-chip"><span class="today-dot"></span> Sistem aktif</span><div class="topbar-user"><div class="user-avatar" th:text="${#strings.substring(namaPetugas,0,1)}">P</div><div class="user-info"><strong th:text="${namaPetugas}">Petugas</strong><small>Petugas inventaris</small></div></div></div></header>
+    <div class="dashboard-content">
+      <section class="dashboard-heading"><div><span class="eyebrow">ADMINISTRASI PEMINJAMAN</span><h1>Denda <span>keterlambatan</span></h1><p>Denda tercatat setelah seluruh unit dalam transaksi selesai dikembalikan.</p></div><a class="heading-date" th:href="@{/petugas/dashboard}"><span class="date-icon">←</span><span>Kembali ke dashboard</span></a></section>
+      <div th:if="${pesanSukses}" class="request-alert request-alert-success" role="status"><span>✓</span><p th:text="${pesanSukses}">Berhasil.</p></div>
+      <div th:if="${pesanError}" class="request-alert request-alert-error" role="alert"><span>!</span><p th:text="${pesanError}">Gagal.</p></div>
+      <section class="fine-summary"><div class="fine-summary-main"><span class="summary-icon">＄</span><div><strong th:text="${jumlahBelumDibayar}">0</strong><small>Denda belum dibayar</small></div></div><div class="fine-summary-total"><span>Total yang masih harus dibayar</span><b>Rp <span th:text="${#numbers.formatDecimal(totalBelumDibayar, 1, 'POINT', 0, 'COMMA')}">0</span></b></div></section>
+      <div class="fine-note">Aturan denda: Rp1.000 per unit per hari, dihitung mulai H+1 dari tanggal rencana kembali. Denda tidak dikenakan untuk kerusakan barang. Status peminjaman tetap <b>Selesai</b>; status pembayaran denda dikelola terpisah.</div>
+      <section class="table-card"><div class="table-scroll"><table class="fine-table"><thead><tr><th>ID DENDA</th><th>PEMINJAM</th><th>PEMINJAMAN</th><th>TERLAMBAT</th><th>UNIT</th><th>TOTAL DENDA</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>
+        <tr th:each="denda : ${daftarDenda}">
+          <td><span class="request-id" th:text="|#${denda.idDenda}|">#1</span></td>
+          <td><div class="org-cell"><span class="org-avatar" th:text="${#strings.substring(denda.peminjaman.organisasi.namaOrganisasi,0,1)}">O</span><span th:text="${denda.peminjaman.organisasi.namaOrganisasi}">Organisasi</span></div></td>
+          <td><span class="request-id" th:text="|#${denda.peminjaman.idPeminjaman}|">#1</span><small class="fine-paid-date" th:text="|Kembali ${#temporals.format(denda.peminjaman.tanggalPengembalianAktual,'dd MMM yyyy')}|">Tanggal kembali</small></td>
+          <td><b th:text="|${denda.jumlahHariTerlambat} hari|">1 hari</b></td>
+          <td th:text="|${denda.jumlahUnit} unit|">1 unit</td>
+          <td class="fine-money">Rp <span th:text="${#numbers.formatDecimal(denda.totalDenda, 1, 0, 'POINT', 'COMMA')}">1.000</span></td>
+          <td><span class="status-pill" th:classappend="${denda.statusPembayaran == 'Lunas' ? ' status-approved' : ' status-pending'}" th:text="${denda.statusPembayaran}">Belum Dibayar</span><small class="fine-paid-date" th:if="${denda.tanggalPembayaran != null}" th:text="|Dibayar ${#temporals.format(denda.tanggalPembayaran,'dd MMM yyyy')}|">Tanggal bayar</small></td>
+          <td class="fine-actions"><form th:if="${denda.statusPembayaran != 'Lunas'}" method="post" th:action="@{/petugas/denda/{id}/lunas(id=${denda.idDenda})}" onsubmit="return confirm('Konfirmasi pembayaran denda ini sudah diterima?');"><button class="request-btn request-btn-approve" type="submit">✓ Tandai Lunas</button></form><span class="request-processed" th:if="${denda.statusPembayaran == 'Lunas'}">Sudah lunas</span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(daftarDenda)}"><td colspan="8" class="empty-state"><span class="empty-icon">✓</span><strong>Belum ada denda</strong><small>Denda keterlambatan akan muncul setelah seluruh unit peminjaman terlambat dikembalikan.</small></td></tr>
+      </tbody></table></div><div class="table-bottom"><span>Menampilkan <b th:text="${#lists.size(daftarDenda)}">0</b> catatan denda</span><span class="table-bottom-note">Denda hanya untuk keterlambatan</span></div></section>
+      <footer class="dashboard-footer"><span>© HMJ Teknik Informatika · Sistem Inventaris</span><span>Konfirmasi pembayaran setelah diterima <b>✦</b></span></footer>
+    </div>
+  </main>
+</div><div class="sidebar-scrim" data-sidebar-close></div><script th:src="@{/js/petugas-portal.js}"></script>
+</body></html>

@@ -7,48 +7,67 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.sistem.inventaris.model.DetailPeminjaman;
-import com.sistem.inventaris.repository.DetailPeminjamanRepository;
+import com.sistem.inventaris.service.DetailPeminjamanService;
 
 @RestController
 @RequestMapping("/api/detail-peminjaman")
 public class DetailPeminjamanController {
 
-    private final DetailPeminjamanRepository
-            detailPeminjamanRepository;
+    private final DetailPeminjamanService detailPeminjamanService;
 
     public DetailPeminjamanController(
-            DetailPeminjamanRepository
-                    detailPeminjamanRepository) {
-        this.detailPeminjamanRepository =
-                detailPeminjamanRepository;
+            DetailPeminjamanService detailPeminjamanService) {
+        this.detailPeminjamanService = detailPeminjamanService;
     }
 
-    // Melihat semua detail barang dari suatu peminjaman
+    // Mengambil semua detail peminjaman
+    @GetMapping
+    public ResponseEntity<List<DetailPeminjaman>>
+            getAllDetailPeminjaman() {
+
+        return ResponseEntity.ok(
+                detailPeminjamanService.getAllDetailPeminjaman()
+        );
+    }
+
+    // Mengambil detail berdasarkan ID peminjaman
     @GetMapping("/peminjaman/{idPeminjaman}")
     public ResponseEntity<List<DetailPeminjaman>>
             getDetailByPeminjaman(
                     @PathVariable Integer idPeminjaman) {
 
-        List<DetailPeminjaman> details =
-                detailPeminjamanRepository
-                        .findByPeminjaman_IdPeminjaman(
-                                idPeminjaman
-                        );
-
-        return ResponseEntity.ok(details);
+        return ResponseEntity.ok(
+                detailPeminjamanService
+                        .getDetailByPeminjaman(idPeminjaman)
+        );
     }
 
-    // Melihat satu detail peminjaman berdasarkan ID detail
+    // Mengambil detail berdasarkan ID barang
+    @GetMapping("/barang/{idBarang}")
+    public ResponseEntity<List<DetailPeminjaman>>
+            getDetailByBarang(
+                    @PathVariable Integer idBarang) {
+
+        return ResponseEntity.ok(
+                detailPeminjamanService
+                        .getDetailByBarang(idBarang)
+        );
+    }
+
+    // Mengambil satu detail berdasarkan ID detail
     @GetMapping("/{idDetail}")
     public ResponseEntity<DetailPeminjaman>
             getDetailById(
                     @PathVariable Integer idDetail) {
 
-        return detailPeminjamanRepository
-                .findById(idDetail)
-                .map(ResponseEntity::ok)
-                .orElseGet(() ->
-                        ResponseEntity.notFound().build()
-                );
+        try {
+            return ResponseEntity.ok(
+                    detailPeminjamanService
+                            .getDetailPeminjamanById(idDetail)
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

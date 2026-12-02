@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Petugas | Inventaris HMJ TI</title>
+  <link rel="stylesheet" th:href="@{/css/petugas-portal.css}">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-brand-panel">
+      <div class="brand-lockup"><span class="brand-mark">i</span><span>INVENTARIS<span class="brand-sub">HMJ TEKNIK INFORMATIKA</span></span></div>
+      <div class="brand-message">
+        <span class="eyebrow">PORTAL PETUGAS</span>
+        <h1>Kelola inventaris<br><em>lebih mudah.</em></h1>
+        <p>Ruang kerja khusus petugas untuk menjaga data barang dan proses peminjaman tetap tertata.</p>
+      </div>
+      <div class="brand-bottom"><span class="brand-orbit orbit-one"></span><span class="brand-orbit orbit-two"></span><span class="brand-orbit orbit-three"></span><span class="brand-caption">Rapi · Terpantau · Terpercaya</span></div>
+    </section>
+    <section class="auth-form-panel">
+      <div class="mobile-brand brand-lockup"><span class="brand-mark">i</span><span>INVENTARIS<span class="brand-sub">HMJ TEKNIK INFORMATIKA</span></span></div>
+      <div class="auth-form-wrap">
+        <div class="auth-welcome"><div class="auth-icon">⌁</div><span class="eyebrow">SELAMAT DATANG KEMBALI</span><h2>Masuk sebagai petugas</h2><p>Gunakan identitas dan PIN pribadi untuk melanjutkan.</p></div>
+        <div class="auth-alert" th:if="${errorLogin}" role="alert"><span>!</span><div><strong>Login belum berhasil</strong><small>Periksa nama petugas dan PIN yang kamu masukkan.</small></div></div>
+        <div class="auth-alert auth-alert-warning" th:if="${terkunci}" role="alert"><span>⌛</span><div><strong>Akses login ditahan sementara</strong><small>Terlalu banyak percobaan. Coba lagi setelah beberapa saat.</small></div></div>
+        <form th:action="@{/petugas/login/proses}" method="post" class="login-form">
+          <label for="idPetugas">Nama petugas</label>
+          <div class="field-shell"><span class="field-icon">♙</span><select id="idPetugas" name="idPetugas" required><option value="" disabled selected>Pilih nama petugas</option><option th:each="p : ${daftarPetugas}" th:value="${p.idPetugas}" th:text="${p.namaPetugas}"></option></select><span class="select-caret">⌄</span></div>
+          <label for="pin">PIN pribadi</label>
+          <div class="field-shell"><span class="field-icon">⌑</span><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="current-password" placeholder="Masukkan PIN 6–12 digit" required><button class="pin-toggle" type="button" aria-label="Tampilkan PIN" data-pin-toggle>◎</button></div>
+          <div class="form-hint"><span class="hint-dot"></span> PIN bersifat pribadi. Jangan bagikan kepada orang lain.</div>
+          <button class="login-submit" type="submit" th:disabled="${terkunci}"><span>Masuk ke dashboard</span><span class="submit-arrow">→</span></button>
+        </form>
+        <div class="auth-foot"><span class="secure-icon">▣</span> Akses terbatas untuk petugas terdaftar</div>
+      </div>
+      <div class="auth-copyright">© HMJ Teknik Informatika · Sistem Inventaris</div>
+    </section>
+  </main>
+  <script th:src="@{/js/petugas-portal.js}"></script>
+</body>
+</html>

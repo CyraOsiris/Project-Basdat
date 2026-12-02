@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengembalian Barang | Portal Petugas</title>
+  <link rel="stylesheet" th:href="@{/css/petugas-portal.css}">
+</head>
+<body class="dashboard-page">
+<div class="dashboard-layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand-lockup sidebar-brand" th:href="@{/petugas/dashboard}"><span class="brand-mark">i</span><span>INVENTARIS<span class="brand-sub">HMJ TEKNIK INFORMATIKA</span></span></a>
+    <div class="sidebar-label">MENU UTAMA</div>
+    <nav class="side-nav">
+      <a class="side-link" th:href="@{/petugas/dashboard}"><span class="nav-icon">▦</span><span>Dashboard</span></a>
+      <a class="side-link" th:href="@{/petugas/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Kelola Barang</span></a><a class="side-link" th:href="@{/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Katalog Konsumen</span><span class="side-external">↗</span></a>
+      <a class="side-link" th:href="@{/inventarisHMJTI/tambah}"><span class="nav-icon">＋</span><span>Tambah Barang</span></a>
+      <a class="side-link" th:href="@{/petugas/pengajuan}"><span class="nav-icon">▣</span><span>Pengajuan</span></a>
+      <a class="side-link active" th:href="@{/petugas/pengembalian}"><span class="nav-icon">↩</span><span>Pengembalian</span></a>
+        <a class="side-link" th:href="@{/petugas/denda}"><span class="nav-icon">＄</span><span>Denda</span></a>
+    </nav>
+    <div class="sidebar-divider"></div><div class="sidebar-label">AKUN</div>
+    <a class="side-link" th:href="@{/petugas/logout}"><span class="nav-icon">⇥</span><span>Keluar</span></a>
+    <div class="sidebar-bottom-card"><div class="sidebar-mini-icon">✦</div><strong>Pengembalian tercatat</strong><p>Periksa nomor unit dan kondisi barang saat diterima.</p><span class="mini-card-spark">✧</span></div>
+    <div class="sidebar-footer">Sistem Inventaris HMJ TI <span>v1.0</span></div>
+  </aside>
+  <main class="dashboard-main">
+    <header class="topbar"><button class="mobile-menu" type="button" data-sidebar-toggle aria-label="Buka menu">☰</button><div class="breadcrumb">Portal Petugas <span>/</span> <a th:href="@{/petugas/dashboard}">Dashboard</a> <span>/</span> <strong>Pengembalian</strong></div><div class="topbar-right"><span class="today-chip"><span class="today-dot"></span> Sistem aktif</span><div class="topbar-user"><div class="user-avatar" th:text="${#strings.substring(namaPetugas,0,1)}">P</div><div class="user-info"><strong th:text="${namaPetugas}">Petugas</strong><small>Petugas inventaris</small></div></div></div></header>
+    <div class="dashboard-content">
+      <section class="dashboard-heading"><div><span class="eyebrow">PENGELOLAAN TRANSAKSI</span><h1>Pengembalian <span>barang</span></h1><p>Catat barang yang kembali satu unit pada satu waktu dan pilih kondisi aktualnya.</p></div><a class="heading-date" th:href="@{/petugas/dashboard}"><span class="date-icon">←</span><span>Kembali ke dashboard</span></a></section>
+      <div th:if="${pesanSukses}" class="request-alert request-alert-success" role="status"><span>✓</span><p th:text="${pesanSukses}">Berhasil.</p></div>
+      <div th:if="${pesanError}" class="request-alert request-alert-error" role="alert"><span>!</span><p th:text="${pesanError}">Gagal.</p></div>
+      <section class="return-summary"><div class="return-summary-card"><span class="summary-icon">↩</span><div><strong th:text="${jumlahSudahKembali}">0</strong><span>Unit sudah kembali</span></div></div><div class="return-summary-card"><span class="summary-icon">▤</span><div><strong th:text="${jumlahUnitAktif - jumlahSudahKembali}">0</strong><span>Unit belum kembali</span></div></div><p>Setiap unit hanya dapat dicatat kembali satu kali. Setelah seluruh unit dalam transaksi kembali, status peminjaman otomatis menjadi <b>Selesai</b>.</p></section>
+      <section class="return-loan-list">
+        <article class="return-loan-card" th:each="loan : ${daftarPengembalian}">
+          <div class="return-loan-head"><div class="request-title"><span class="request-id" th:text="|#${loan.idPeminjaman}|">#1</span><div><h2 th:text="${loan.namaOrganisasi}">Organisasi</h2><p>Pengajuan <span th:text="${loan.tanggalPengajuan}">tanggal</span> · Rencana kembali <b th:text="${loan.tanggalRencanaKembali}">tanggal</b></p></div></div><span class="return-progress" th:text="|${loan.unitSudahKembali} / ${loan.totalUnit} unit|">0 / 0 unit</span></div>
+          <div class="return-detail" th:each="detail : ${loan.details}">
+            <div class="return-detail-head"><div><strong th:text="${detail.namaBarang}">Nama barang</strong><small th:text="|${detail.merek != null ? detail.merek : 'Tanpa merek'} · ${detail.jumlah} unit dipinjam|">merek · jumlah</small></div></div>
+            <div class="return-unit-grid"><div class="return-unit" th:each="unit : ${detail.units}" th:classappend="${unit.sudahKembali ? ' unit-returned' : ' unit-pending'}">
+              <div class="return-unit-label"><span th:text="|Unit ${unit.nomorUnit}|">Unit 1</span><b th:if="${unit.sudahKembali}" th:text="${unit.kondisi}">Baik</b><b th:unless="${unit.sudahKembali}">Belum kembali</b></div>
+              <form th:if="${!unit.sudahKembali}" method="post" th:action="@{/petugas/pengembalian/detail/{detailId}/unit/{unitNo}(detailId=${detail.idDetail},unitNo=${unit.nomorUnit})}" class="return-unit-form">
+                <label class="sr-only" th:for="|kondisi-${detail.idDetail}-${unit.nomorUnit}|">Kondisi Unit</label>
+                <select name="kondisi" required th:id="|kondisi-${detail.idDetail}-${unit.nomorUnit}|"><option value="" disabled selected>Pilih kondisi</option><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option><option>Tidak Lengkap</option></select>
+                <button class="request-btn request-btn-approve" type="submit" onclick="return confirm('Catat unit ini sebagai sudah kembali?')">Catat kembali</button>
+              </form>
+              <div class="return-unit-done" th:if="${unit.sudahKembali}"><span>✓</span> Sudah dicatat</div>
+            </div></div>
+          </div>
+        </article>
+        <div class="empty-state return-empty" th:if="${#lists.isEmpty(daftarPengembalian)}"><span class="empty-icon">✓</span><strong>Tidak ada peminjaman aktif</strong><small>Semua pengajuan yang diserahkan sudah selesai atau belum ada transaksi Dipinjam.</small><a class="request-btn request-btn-approve" th:href="@{/petugas/pengajuan}">Lihat pengajuan</a></div>
+      </section>
+      <footer class="dashboard-footer"><span>© HMJ Teknik Informatika · Sistem Inventaris</span><span>Catat kondisi sesuai pemeriksaan fisik <b>✦</b></span></footer>
+    </div>
+  </main>
+</div><div class="sidebar-scrim" data-sidebar-close></div><script th:src="@{/js/petugas-portal.js}"></script>
+</body></html>

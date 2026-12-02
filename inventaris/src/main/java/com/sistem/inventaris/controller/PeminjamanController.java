@@ -7,7 +7,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.servlet.http.HttpSession;
+import com.sistem.inventaris.config.PetugasAuthInterceptor;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sistem.inventaris.dto.AjukanPeminjamanRequest;
@@ -46,7 +47,12 @@ public class PeminjamanController {
     @PostMapping("/{id}/setujui")
     public ResponseEntity<Peminjaman> setujuiPeminjaman(
             @PathVariable Integer id,
-            @RequestParam Integer idPetugas) {
+            HttpSession session) {
+
+        Object petugasId = session.getAttribute(PetugasAuthInterceptor.SESSION_ID);
+        if (!(petugasId instanceof Integer idPetugas)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
         Peminjaman peminjaman =
                 peminjamanService
@@ -61,7 +67,12 @@ public class PeminjamanController {
     // Membatalkan pengajuan peminjaman
     @PostMapping("/{id}/batalkan")
     public ResponseEntity<Peminjaman> batalkanPeminjaman(
-            @PathVariable Integer id) {
+            @PathVariable Integer id,
+            HttpSession session) {
+
+        if (session.getAttribute(PetugasAuthInterceptor.SESSION_ID) == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
         Peminjaman peminjaman =
                 peminjamanService

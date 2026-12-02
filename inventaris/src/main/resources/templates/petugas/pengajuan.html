@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengajuan Peminjaman | Portal Petugas</title>
+  <link rel="stylesheet" th:href="@{/css/petugas-portal.css}">
+</head>
+<body class="dashboard-page">
+<div class="dashboard-layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand-lockup sidebar-brand" th:href="@{/petugas/dashboard}"><span class="brand-mark">i</span><span>INVENTARIS<span class="brand-sub">HMJ TEKNIK INFORMATIKA</span></span></a>
+    <div class="sidebar-label">MENU UTAMA</div>
+    <nav class="side-nav">
+      <a class="side-link" th:href="@{/petugas/dashboard}"><span class="nav-icon">▦</span><span>Dashboard</span></a>
+      <a class="side-link" th:href="@{/petugas/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Kelola Barang</span></a><a class="side-link" th:href="@{/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Katalog Konsumen</span><span class="side-external">↗</span></a>
+      <a class="side-link" th:href="@{/inventarisHMJTI/tambah}"><span class="nav-icon">＋</span><span>Tambah Barang</span></a>
+      <a class="side-link active" th:href="@{/petugas/pengajuan}"><span class="nav-icon">▣</span><span>Pengajuan</span><span class="nav-count" th:text="${jumlahMenunggu}">0</span></a><a class="side-link" th:href="@{/petugas/pengembalian}"><span class="nav-icon">↩</span><span>Pengembalian</span></a>
+        <a class="side-link" th:href="@{/petugas/denda}"><span class="nav-icon">＄</span><span>Denda</span></a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">AKUN</div>
+    <a class="side-link" th:href="@{/petugas/logout}"><span class="nav-icon">⇥</span><span>Keluar</span></a>
+    <div class="sidebar-bottom-card"><div class="sidebar-mini-icon">✦</div><strong>Inventaris terjaga</strong><p>Periksa barang dan jumlah sebelum menyetujui pengajuan.</p><span class="mini-card-spark">✧</span></div>
+    <div class="sidebar-footer">Sistem Inventaris HMJ TI <span>v1.0</span></div>
+  </aside>
+  <main class="dashboard-main">
+    <header class="topbar">
+      <button class="mobile-menu" type="button" data-sidebar-toggle aria-label="Buka menu">☰</button>
+      <div class="breadcrumb">Portal Petugas <span>/</span> <a th:href="@{/petugas/dashboard}">Dashboard</a> <span>/</span> <strong>Pengajuan</strong></div>
+      <div class="topbar-right"><span class="today-chip"><span class="today-dot"></span> Sistem aktif</span><div class="topbar-user"><div class="user-avatar" th:text="${#strings.substring(namaPetugas,0,1)}">P</div><div class="user-info"><strong th:text="${namaPetugas}">Petugas</strong><small>Petugas inventaris</small></div></div></div>
+    </header>
+    <div class="dashboard-content">
+      <section class="dashboard-heading">
+        <div><span class="eyebrow">PENGELOLAAN TRANSAKSI</span><h1>Pengajuan <span>peminjaman</span></h1><p>Tinjau barang dan jumlah yang diminta sebelum memproses.</p></div>
+        <a class="heading-date" th:href="@{/petugas/dashboard}"><span class="date-icon">←</span><span>Kembali ke dashboard</span></a>
+      </section>
+
+      <div th:if="${pesanSukses}" class="request-alert request-alert-success" role="status"><span>✓</span><p th:text="${pesanSukses}">Berhasil.</p></div>
+      <div th:if="${pesanError}" class="request-alert request-alert-error" role="alert"><span>!</span><p th:text="${pesanError}">Terjadi kesalahan.</p></div>
+
+      <section class="request-summary">
+        <div><span class="summary-icon">▣</span><div><strong th:text="${jumlahMenunggu}">0</strong><span>Pengajuan menunggu ditinjau</span></div></div>
+        <p>Persetujuan akan mencatat transaksi sebagai <b>Dipinjam</b> dan mengurangi stok sesuai jumlah barang.</p>
+      </section>
+
+      <section class="request-list">
+        <article class="request-card" th:each="item : ${daftarPengajuan}">
+          <div class="request-card-head">
+            <div class="request-title">
+              <span class="request-id" th:text="|#${item.peminjaman.idPeminjaman}|">#1</span>
+              <div><h2 th:text="${item.peminjaman.organisasi.namaOrganisasi}">Organisasi</h2><p>Masuk <span th:text="${#temporals.format(item.peminjaman.tanggalPengajuan,'dd MMM yyyy')}">02 Des 2026</span> · Rencana kembali <b th:text="${#temporals.format(item.peminjaman.tanggalRencanaKembali,'dd MMM yyyy')}">05 Des 2026</b></p></div>
+            </div>
+            <span class="status-pill" th:classappend="${item.peminjaman.status == 'Diajukan' ? ' status-pending' : (item.peminjaman.status == 'Dipinjam' ? ' status-approved' : ' status-neutral')}" th:text="${item.peminjaman.status}">Diajukan</span>
+          </div>
+          <div class="request-items">
+            <div class="request-items-label">BARANG YANG DIAJUKAN</div>
+            <div class="request-item-row" th:each="detail : ${item.details}">
+              <div class="request-item-icon">▤</div>
+              <div class="request-item-name"><strong th:text="${detail.barang.namaBarang}">Nama barang</strong><small th:text="|${detail.barang.merek != null ? detail.barang.merek : 'Tanpa merek'} · Stok tersedia: ${detail.barang.stok}|">Merek · Stok</small><small th:text="|Tarif/unit: Rp ${#numbers.formatDecimal(detail.tarifSatuan, 1, 'POINT', 0, 'COMMA')} · Subtotal: Rp ${#numbers.formatDecimal(detail.subtotalTarif, 1, 'POINT', 0, 'COMMA')}|">Tarif/unit · Subtotal</small></div>
+              <div class="request-item-qty"><b th:text="${detail.jumlah}">1</b><span>unit</span></div>
+            </div>
+            <div class="request-item-empty" th:if="${#lists.isEmpty(item.details)}">Detail barang tidak ditemukan pada pengajuan ini.</div>
+            <div class="request-total-items" th:if="${!#lists.isEmpty(item.details)}" style="text-align:right;margin-top:12px">Total tarif: <b th:text="|Rp ${#numbers.formatDecimal(item.totalTarif, 1, 'POINT', 0, 'COMMA')}|">Rp 0</b></div>
+          </div>
+          <div class="request-card-foot">
+            <span class="request-total-items"><b th:text="${#lists.size(item.details)}">0</b> jenis barang</span>
+            <div class="request-actions" th:if="${item.peminjaman.status == 'Diajukan'}">
+              <form method="post" th:action="@{/petugas/pengajuan/{id}/tolak(id=${item.peminjaman.idPeminjaman})}" onsubmit="return confirm('Tolak pengajuan ini? Status akan menjadi Dibatalkan.');">
+                <button class="request-btn request-btn-reject" type="submit">Tolak</button>
+              </form>
+              <form method="post" th:action="@{/petugas/pengajuan/{id}/setujui(id=${item.peminjaman.idPeminjaman})}" onsubmit="return confirm('Setujui dan serahkan barang? Stok akan dikurangi sesuai jumlah yang diajukan.');">
+                <button class="request-btn request-btn-approve" type="submit">✓ Setujui &amp; serahkan</button>
+              </form>
+            </div>
+            <div class="request-actions" th:if="${item.peminjaman.status != 'Diajukan' and item.peminjaman.status != 'Dibatalkan'}">
+              <a class="request-btn request-btn-approve" th:href="@{/petugas/pengajuan/{id}/struk(id=${item.peminjaman.idPeminjaman})}">Lihat struk</a>
+            </div>
+            <span class="request-processed" th:if="${item.peminjaman.status == 'Dibatalkan'}">Pengajuan dibatalkan</span>
+          </div>
+        </article>
+        <div class="request-empty-state" th:if="${#lists.isEmpty(daftarPengajuan)}"><span>▤</span><h2>Belum ada pengajuan</h2><p>Pengajuan dari katalog peminjam akan tampil di halaman ini.</p></div>
+      </section>
+      <footer class="dashboard-footer"><span>© HMJ Teknik Informatika · Sistem Inventaris</span><span>Periksa jumlah dan stok sebelum menyetujui <b>✦</b></span></footer>
+    </div>
+  </main>
+</div>
+<div class="sidebar-scrim" data-sidebar-close></div>
+<script th:src="@{/js/petugas-portal.js}"></script>
+</body>
+</html>

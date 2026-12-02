@@ -1,98 +1,21 @@
 
 /* =========================
-   DATA BARANG (DUMMY)
+   DATA BARANG DARI DATABASE
 ========================= */
 
-const daftarBarang = [
-    {
-        idBarang: 1,
-        namaBarang: "Laptop ASUS TUF Gaming",
-        merek: "ASUS",
-        tipe: "TUF Gaming F15",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 5,
-        tarifPeminjaman: 50000,
-        gambar: "💻"
-    },
-    {
-        idBarang: 2,
-        namaBarang: "Proyektor Epson EB-E01",
-        merek: "Epson",
-        tipe: "EB-E01",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 3,
-        tarifPeminjaman: 75000,
-        gambar: "📽️"
-    },
-    {
-        idBarang: 3,
-        namaBarang: "Kursi Kantor",
-        merek: "Futura",
-        tipe: "Kursi Ergonomis",
-        kategori: "Furniture",
-        kondisi: "Baik",
-        stok: 8,
-        tarifPeminjaman: 10000,
-        gambar: "🪑"
-    },
-    {
-        idBarang: 4,
-        namaBarang: "Printer Canon PIXMA",
-        merek: "Canon",
-        tipe: "PIXMA",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 1,
-        tarifPeminjaman: 25000,
-        gambar: "🖨️"
-    },
-    {
-        idBarang: 5,
-        namaBarang: "Whiteboard",
-        merek: "Krisbow",
-        tipe: "Whiteboard Stand",
-        kategori: "Peralatan Kantor",
-        kondisi: "Baik",
-        stok: 10,
-        tarifPeminjaman: 15000,
-        gambar: "📋"
-    },
-    {
-        idBarang: 6,
-        namaBarang: "Mic Condenser",
-        merek: "Fifine",
-        tipe: "K669B",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 6,
-        tarifPeminjaman: 30000,
-        gambar: "🎤"
-    },
-    {
-        idBarang: 7,
-        namaBarang: "Speaker Bluetooth",
-        merek: "JBL",
-        tipe: "Portable Speaker",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 2,
-        tarifPeminjaman: 20000,
-        gambar: "🔊"
-    },
-    {
-        idBarang: 8,
-        namaBarang: "Kabel Roll",
-        merek: "Uticon",
-        tipe: "Kabel Roll 10 Meter",
-        kategori: "Lainnya",
-        kondisi: "Baik",
-        stok: 7,
-        tarifPeminjaman: 10000,
-        gambar: "🔌"
-    }
-];
+const daftarBarang = (
+    window.daftarBarangDariServer || []
+).map(barang => ({
+    idBarang: barang.idBarang,
+    namaBarang: barang.namaBarang,
+    merek: barang.merek || "-",
+    tipe: barang.tipe || "-",
+    kategori: barang.kategori?.namaKategori || "Lainnya",
+    kondisi: barang.kondisi || "-",
+    stok: Number(barang.stok || 0),
+    tarifPeminjaman: Number(barang.tarifPeminjaman || 0),
+    gambar: "📦"
+}));
 
 
 /* =========================
@@ -366,43 +289,6 @@ filterButton.addEventListener("click", () => {
 
 });
 
-
-/* =========================
-   BORROW BUTTON
-========================= */
-
-productGrid.addEventListener("click", event => {
-
-    const button = event.target.closest(".borrow-button");
-
-    if (!button || button.disabled) {
-        return;
-    }
-
-    const idBarang = Number(button.dataset.id);
-
-    const barang = daftarBarang.find(
-        item => item.idBarang === idBarang
-    );
-
-    if (barang) {
-
-        alert(
-            `Anda memilih ${barang.namaBarang}.\n\n` +
-            `Pengajuan peminjaman akan diintegrasikan ` +
-            `dengan backend pada tahap berikutnya.`
-        );
-
-    }
-
-});
-
-
-/* =========================
-   INITIAL DISPLAY
-========================= */
-
-filterDanSortBarang();
 /* =========================
    MODAL DETAIL BARANG
 ========================= */
@@ -421,8 +307,302 @@ const modalStock = document.getElementById("modalStock");
 const modalPrice = document.getElementById("modalPrice");
 const modalBorrowButton = document.getElementById("modalBorrowButton");
 
-let barangTerpilih = null;
+/* =========================
+   FORM & KERANJANG PENGAJUAN MULTI-BARANG
+   Satu submit = satu PEMINJAMAN + beberapa DETAIL_PEMINJAMAN
+========================= */
+const loanModal = document.getElementById("loanModal");
+const closeLoanModal = document.getElementById("closeLoanModal");
+const loanForm = document.getElementById("loanForm");
+const loanItemName = document.getElementById("loanItemName");
+const loanOrganization = document.getElementById("loanOrganization");
+const loanReturnDate = document.getElementById("loanReturnDate");
+const loanQuantity = document.getElementById("loanQuantity");
+const loanMessage = document.getElementById("loanMessage");
+const submitLoanButton = document.getElementById("submitLoanButton");
+const addLoanItemButton = document.getElementById("addLoanItemButton");
+const loanCartList = document.getElementById("loanCartList");
+const loanCartEmpty = document.getElementById("loanCartEmpty");
+const loanCartSummary = document.getElementById("loanCartSummary");
+const openLoanCartButton = document.getElementById("openLoanCartButton");
 
+let barangTerpilih = null;
+// Key = idBarang; value menyimpan objek barang dan jumlah yang diminta.
+// Keranjang dipisahkan per organisasi agar barang dari organisasi berbeda
+// tidak tercampur dalam satu pengajuan.
+const keranjangPerOrganisasi = new Map();
+let idOrganisasiAktif = "";
+let keranjangPengajuan = new Map();
+
+function gantiOrganisasiKeranjang(idOrganisasi) {
+    const idBaru = String(idOrganisasi || "");
+
+    if (idOrganisasiAktif) {
+        keranjangPerOrganisasi.set(idOrganisasiAktif, keranjangPengajuan);
+    }
+
+    idOrganisasiAktif = idBaru;
+    keranjangPengajuan = idBaru
+        ? (keranjangPerOrganisasi.get(idBaru) || new Map())
+        : new Map();
+
+    if (barangTerpilih) {
+        const jumlahDalamKeranjang =
+            keranjangPengajuan.get(barangTerpilih.idBarang)?.jumlah || 0;
+        const sisaStok = Math.max(0, barangTerpilih.stok - jumlahDalamKeranjang);
+
+        loanItemName.textContent = `Barang dipilih: ${barangTerpilih.namaBarang}`;
+        loanQuantity.value = 1;
+        loanQuantity.min = 1;
+        loanQuantity.max = String(sisaStok);
+        addLoanItemButton.disabled = sisaStok < 1;
+        if (sisaStok < 1) {
+            loanItemName.textContent += " (stok sudah masuk semua ke keranjang organisasi ini)";
+        }
+    } else {
+        loanItemName.textContent = idBaru
+            ? "Pilih barang dari katalog untuk ditambahkan ke keranjang organisasi ini."
+            : "Pilih organisasi terlebih dahulu, lalu pilih barang dari katalog.";
+        addLoanItemButton.disabled = true;
+    }
+
+    loanMessage.textContent = "";
+    renderKeranjangPengajuan();
+}
+
+function setTanggalMinimalKembali() {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+    loanReturnDate.min = today;
+}
+
+function bukaFormPeminjaman(barang = null) {
+    barangTerpilih = barang;
+    if (barang && barang.stok <= 0) return;
+
+    if (barang) {
+        loanItemName.textContent = `Barang dipilih: ${barang.namaBarang}`;
+        loanQuantity.value = 1;
+        loanQuantity.min = 1;
+        const jumlahDiKeranjang = keranjangPengajuan.get(barang.idBarang)?.jumlah || 0;
+        loanQuantity.max = Math.max(0, barang.stok - jumlahDiKeranjang);
+        addLoanItemButton.disabled = Number(loanQuantity.max) < 1;
+        if (addLoanItemButton.disabled) {
+            loanItemName.textContent += " (jumlah stok sudah masuk semua ke keranjang)";
+        }
+    } else {
+        loanItemName.textContent = "Keranjang pengajuan. Pilih barang di katalog untuk menambah jenis barang.";
+        loanQuantity.value = 1;
+        loanQuantity.min = 1;
+        loanQuantity.removeAttribute("max");
+        addLoanItemButton.disabled = true;
+    }
+
+    setTanggalMinimalKembali();
+    loanMessage.textContent = "";
+    renderKeranjangPengajuan();
+    detailModal.classList.remove("show");
+    loanModal.classList.add("show");
+}
+
+function renderKeranjangPengajuan() {
+    loanCartList.replaceChildren();
+    let totalUnit = 0;
+
+    if (keranjangPengajuan.size === 0) {
+        loanCartEmpty.hidden = false;
+        loanCartSummary.textContent = "";
+        return;
+    }
+
+    loanCartEmpty.hidden = true;
+    keranjangPengajuan.forEach((entry, idBarang) => {
+        totalUnit += entry.jumlah;
+        const row = document.createElement("div");
+        row.className = "loan-cart-row";
+
+        const name = document.createElement("span");
+        name.textContent = `${entry.barang.namaBarang} (stok ${entry.barang.stok})`;
+
+        const qty = document.createElement("input");
+        qty.type = "number";
+        qty.min = "1";
+        qty.max = String(entry.barang.stok);
+        qty.value = String(entry.jumlah);
+        qty.setAttribute("aria-label", `Jumlah ${entry.barang.namaBarang}`);
+        qty.addEventListener("change", () => {
+            const next = Number(qty.value);
+            if (!Number.isInteger(next) || next < 1 || next > entry.barang.stok) {
+                qty.value = String(entry.jumlah);
+                loanMessage.textContent = `Jumlah ${entry.barang.namaBarang} harus 1 sampai ${entry.barang.stok}.`;
+                return;
+            }
+            entry.jumlah = next;
+            loanMessage.textContent = "";
+            renderKeranjangPengajuan();
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "loan-cart-remove";
+        remove.textContent = "×";
+        remove.title = `Hapus ${entry.barang.namaBarang}`;
+        remove.addEventListener("click", () => {
+            keranjangPengajuan.delete(Number(idBarang));
+            if (barangTerpilih && barangTerpilih.idBarang === Number(idBarang)) {
+                barangTerpilih = null;
+                loanItemName.textContent = "Pilih barang lain dari katalog untuk menambah jenis barang.";
+                addLoanItemButton.disabled = true;
+            }
+            loanMessage.textContent = "";
+            renderKeranjangPengajuan();
+        });
+
+        row.append(name, qty, remove);
+        loanCartList.appendChild(row);
+    });
+
+    loanCartSummary.textContent = `${keranjangPengajuan.size} jenis barang • ${totalUnit} unit total`;
+}
+
+addLoanItemButton.addEventListener("click", () => {
+    if (!loanOrganization.value) {
+        loanMessage.textContent = "Pilih organisasi terlebih dahulu agar keranjang tidak tercampur.";
+        return;
+    }
+    if (!barangTerpilih) return;
+
+    const jumlah = Number(loanQuantity.value);
+    const sudahAda = keranjangPengajuan.get(barangTerpilih.idBarang)?.jumlah || 0;
+    const sisaStok = barangTerpilih.stok - sudahAda;
+
+    if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > sisaStok) {
+        loanMessage.textContent = `Jumlah tambahan harus 1 sampai ${Math.max(0, sisaStok)} unit.`;
+        return;
+    }
+
+    const current = keranjangPengajuan.get(barangTerpilih.idBarang);
+    keranjangPengajuan.set(barangTerpilih.idBarang, {
+        barang: barangTerpilih,
+        jumlah: (current?.jumlah || 0) + jumlah
+    });
+    loanMessage.textContent = `${barangTerpilih.namaBarang} ditambahkan ke pengajuan.`;
+    renderKeranjangPengajuan();
+
+    // Refresh batas jumlah jika barang yang sama akan ditambahkan lagi.
+    loanQuantity.value = 1;
+    loanQuantity.max = String(Math.max(0, barangTerpilih.stok - keranjangPengajuan.get(barangTerpilih.idBarang).jumlah));
+    addLoanItemButton.disabled = Number(loanQuantity.max) < 1;
+});
+
+productGrid.addEventListener("click", event => {
+    const button = event.target.closest(".borrow-button");
+    if (!button || button.disabled) return;
+    const idBarang = Number(button.dataset.id);
+    const barang = daftarBarang.find(item => item.idBarang === idBarang);
+    if (barang) bukaFormPeminjaman(barang);
+});
+
+modalBorrowButton.addEventListener("click", () => {
+    if (barangTerpilih && barangTerpilih.stok > 0) bukaFormPeminjaman(barangTerpilih);
+});
+
+openLoanCartButton.addEventListener("click", () => bukaFormPeminjaman(null));
+
+async function muatOrganisasi() {
+    try {
+        const response = await fetch("/api/organisasi-peminjam");
+        if (!response.ok) throw new Error("Gagal mengambil data organisasi");
+        const daftarOrganisasi = await response.json();
+        loanOrganization.innerHTML = '<option value="">Pilih organisasi</option>';
+        daftarOrganisasi.forEach(organisasi => {
+            const option = document.createElement("option");
+            option.value = organisasi.idOrganisasi;
+            option.textContent = organisasi.namaOrganisasi;
+            loanOrganization.appendChild(option);
+        });
+    } catch (error) {
+        loanOrganization.innerHTML = '<option value="">Gagal memuat organisasi</option>';
+        loanMessage.textContent = "Data organisasi gagal dimuat. Coba refresh halaman.";
+        console.error(error);
+    }
+}
+
+loanOrganization.addEventListener("change", () => {
+    gantiOrganisasiKeranjang(loanOrganization.value);
+});
+
+muatOrganisasi();
+
+loanForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (keranjangPengajuan.size === 0) {
+        loanMessage.textContent = "Tambahkan minimal satu jenis barang ke pengajuan.";
+        return;
+    }
+
+    const idOrganisasi = Number(loanOrganization.value);
+    if (!idOrganisasi || String(idOrganisasi) !== idOrganisasiAktif) {
+        loanMessage.textContent = "Pilih organisasi yang sesuai dengan keranjang pengajuan.";
+        return;
+    }
+
+    const tanggalKembali = loanReturnDate.value;
+    if (!idOrganisasi || !tanggalKembali) {
+        loanMessage.textContent = "Organisasi dan tanggal kembali wajib diisi.";
+        return;
+    }
+
+    const daftarBarangPayload = {};
+    for (const [idBarang, entry] of keranjangPengajuan.entries()) {
+        if (!Number.isInteger(entry.jumlah) || entry.jumlah < 1 || entry.jumlah > entry.barang.stok) {
+            loanMessage.textContent = `Jumlah ${entry.barang.namaBarang} tidak valid atau melebihi stok.`;
+            return;
+        }
+        daftarBarangPayload[idBarang] = entry.jumlah;
+    }
+
+    const dataPengajuan = {
+        idOrganisasi,
+        tanggalRencanaKembali: tanggalKembali,
+        daftarBarang: daftarBarangPayload
+    };
+
+    try {
+        submitLoanButton.disabled = true;
+        submitLoanButton.textContent = "Mengirim...";
+        loanMessage.textContent = "";
+        const response = await fetch("/api/peminjaman/ajukan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dataPengajuan)
+        });
+        const hasil = await response.text();
+        if (!response.ok) throw new Error(hasil || "Pengajuan peminjaman gagal.");
+
+        alert("Satu pengajuan untuk semua barang berhasil dikirim!");
+        keranjangPengajuan.clear();
+        if (idOrganisasiAktif) {
+            keranjangPerOrganisasi.set(idOrganisasiAktif, keranjangPengajuan);
+        }
+        barangTerpilih = null;
+        loanForm.reset();
+        loanModal.classList.remove("show");
+        renderKeranjangPengajuan();
+    } catch (error) {
+        loanMessage.textContent = error.message || "Terjadi kesalahan saat mengirim pengajuan.";
+        console.error(error);
+    } finally {
+        submitLoanButton.disabled = false;
+        submitLoanButton.textContent = "Kirim satu pengajuan";
+    }
+});
+
+closeLoanModal.addEventListener("click", () => loanModal.classList.remove("show"));
+loanModal.addEventListener("click", event => {
+    if (event.target === loanModal) loanModal.classList.remove("show");
+});
 
 /* MEMBUKA DETAIL BARANG */
 
@@ -486,7 +666,6 @@ productGrid.addEventListener("click", event => {
 
 });
 
-
 /* MENUTUP MODAL */
 
 function tutupModal() {
@@ -494,7 +673,6 @@ function tutupModal() {
 }
 
 closeModal.addEventListener("click", tutupModal);
-
 
 /* KLIK AREA LUAR MODAL */
 
@@ -506,31 +684,18 @@ detailModal.addEventListener("click", event => {
 
 });
 
+/* =========================
+   INITIAL DISPLAY
+========================= */
 
-/* TOMBOL ESC */
+filterDanSortBarang();
 
 document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
         tutupModal();
+        loanModal.classList.remove("show");
     }
 
 });
 
-
-/* TOMBOL PEMINJAMAN DI MODAL */
-
-modalBorrowButton.addEventListener("click", () => {
-
-    if (!barangTerpilih || barangTerpilih.stok === 0) {
-        return;
-    }
-
-    alert(
-        `Anda memilih ${barangTerpilih.namaBarang}.\n\n` +
-        `Form pengajuan peminjaman akan dibuat pada tahap berikutnya.`
-    );
-
-    tutupModal();
-
-});

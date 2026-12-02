@@ -86,4 +86,11 @@ public class DetailPeminjaman {
     public void setTarifSatuan(BigDecimal tarifSatuan) {
         this.tarifSatuan = tarifSatuan;
     }
+
+    // Nilai turunan untuk tampilan; bukan kolom database.
+    public BigDecimal getSubtotalTarif() {
+        return tarifSatuan == null || jumlah == null
+                ? BigDecimal.ZERO
+                : tarifSatuan.multiply(BigDecimal.valueOf(jumlah));
+    }
 }

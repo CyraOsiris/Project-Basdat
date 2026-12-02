@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,17 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="/css/style.css">
+    <style>
+      .loan-cart-section{margin:18px 0;padding:14px;border:1px solid #e8e3f0;border-radius:12px;background:#faf9fd}
+      .loan-cart-section h3{font-size:15px;margin:0 0 10px;color:#514967}
+      .loan-cart-row{display:grid;grid-template-columns:minmax(0,1fr) 85px 36px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #ece8f3;font-size:13px}
+      .loan-cart-row:last-child{border-bottom:0}
+      .loan-cart-row input{width:100%;box-sizing:border-box;padding:7px;border:1px solid #ddd5eb;border-radius:8px}
+      .loan-cart-remove{border:0;border-radius:8px;background:#fce8e8;color:#a52a2a;height:32px;cursor:pointer;font-weight:700}
+      #loanCartSummary{font-weight:700;color:#514967;margin:12px 0 0}
+      #addLoanItemButton{margin:8px 0 12px;background:#fff;color:#6745b8;border:1px solid #d8ccef}
+      @media(max-width:520px){.loan-cart-row{grid-template-columns:minmax(0,1fr) 70px 32px}}
+    </style>
 </head>
 <body>
     <div class="dashboard">
@@ -22,42 +33,13 @@
             </div>
 
             <nav class="navigation">
-
-                <a href="#" class="nav-item">
-                    <span class="nav-icon">⌂</span>
-                    <span>Beranda</span>
-                </a>
-
-                <a href="#" class="nav-item active">
+                <a href="/inventarisHMJTI" class="nav-item active">
                     <span class="nav-icon">▣</span>
                     <span>Katalog Barang</span>
                 </a>
-
-                <a href="#" class="nav-item">
-                    <span class="nav-icon">▤</span>
-                    <span>Peminjaman</span>
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span class="nav-icon">◷</span>
-                    <span>Riwayat</span>
-                </a>
-
-                <a href="#" class="nav-item">
-                    <span class="nav-icon">♙</span>
-                    <span>Profil</span>
-                </a>
-
             </nav>
 
-            <div class="sidebar-bottom">
 
-                <a href="#" class="nav-item">
-                    <span class="nav-icon">⇥</span>
-                    <span>Logout</span>
-                </a>
-
-            </div>
 
         </aside>
 
@@ -73,12 +55,7 @@
                 </div>
 
                 <div class="user-info">
-
-                    <button class="notification" type="button">
-                        ♧
-                    </button>
-
-                    <div class="user-avatar">
+<div class="user-avatar">
                         MD
                     </div>
 
@@ -102,6 +79,9 @@
                     <p>
                         Cari dan pilih barang yang ingin Anda pinjam
                     </p>
+                    <button type="button" class="borrow-button" id="openLoanCartButton" style="margin-top:14px">
+                        Pengajuan saya (lihat keranjang)
+                    </button>
 
                 </div>
 
@@ -254,6 +234,63 @@
             </button>
         </div>
 
+    </div>
+</div>
+
+<!-- DATA BARANG DARI SPRING BOOT -->
+<script th:inline="javascript">
+    window.daftarBarangDariServer = /*[[${daftarBarang}]]*/ [];
+</script>
+
+<!-- MODAL FORM PEMINJAMAN -->
+<div class="modal-overlay" id="loanModal">
+    <div class="modal-content">
+
+        <button
+            class="modal-close"
+            id="closeLoanModal"
+            type="button"
+        >
+            &times;
+        </button>
+
+        <div class="modal-body">
+
+            <h2>Form Pengajuan Peminjaman</h2>
+            <p id="loanItemName">Pilih barang dari katalog untuk ditambahkan.</p>
+
+            <form id="loanForm">
+                <div class="form-group">
+                    <label for="loanOrganization">Organisasi Peminjam</label>
+                    <select id="loanOrganization" required>
+                        <option value="">Memuat organisasi...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="loanReturnDate">Tanggal Rencana Kembali</label>
+                    <input type="date" id="loanReturnDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loanQuantity">Jumlah untuk barang yang dipilih</label>
+                    <input type="number" id="loanQuantity" min="1" value="1" required>
+                </div>
+
+                <button type="button" class="borrow-button" id="addLoanItemButton">Tambah barang ke pengajuan</button>
+
+                <section class="loan-cart-section" aria-live="polite">
+                    <h3>Barang dalam satu pengajuan</h3>
+                    <p id="loanCartEmpty">Belum ada barang dipilih.</p>
+                    <div id="loanCartList"></div>
+                    <p id="loanCartSummary"></p>
+                </section>
+
+                <p id="loanMessage" role="status"></p>
+                <button type="submit" class="borrow-button" id="submitLoanButton">Kirim satu pengajuan</button>
+            </form>
+
+        </div>
     </div>
 </div>
 

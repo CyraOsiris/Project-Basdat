@@ -12,6 +12,8 @@ public interface PeminjamanRepository
 
     List<Peminjaman> findByStatusIgnoreCase(String status);
 
+    long countByStatusIgnoreCase(String status);
+
     List<Peminjaman> findByOrganisasi_IdOrganisasi(Integer idOrganisasi);
 
     List<Peminjaman> findByStatusIgnoreCaseOrderByTanggalPengajuanDesc(

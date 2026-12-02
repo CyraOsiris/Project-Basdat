@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -254,6 +254,90 @@
             </button>
         </div>
 
+    </div>
+</div>
+
+<!-- DATA BARANG DARI SPRING BOOT -->
+<script th:inline="javascript">
+    window.daftarBarangDariServer = /*[[${daftarBarang}]]*/ [];
+</script>
+
+<!-- MODAL FORM PEMINJAMAN -->
+<div class="modal-overlay" id="loanModal">
+    <div class="modal-content">
+
+        <button
+            class="modal-close"
+            id="closeLoanModal"
+            type="button"
+        >
+            &times;
+        </button>
+
+        <div class="modal-body">
+
+            <h2>Form Pengajuan Peminjaman</h2>
+
+            <p id="loanItemName">
+                Nama barang
+            </p>
+
+            <form id="loanForm">
+
+                <div class="form-group">
+                    <label for="loanOrganization">
+                        Organisasi Peminjam
+                    </label>
+
+                    <select
+                        id="loanOrganization"
+                        required
+                    >
+                        <option value="">
+                            Memuat organisasi...
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="loanReturnDate">
+                        Tanggal Rencana Kembali
+                    </label>
+
+                    <input
+                        type="date"
+                        id="loanReturnDate"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="loanQuantity">
+                        Jumlah Barang
+                    </label>
+
+                    <input
+                        type="number"
+                        id="loanQuantity"
+                        min="1"
+                        value="1"
+                        required
+                    >
+                </div>
+
+                <p id="loanMessage"></p>
+
+                <button
+                    type="submit"
+                    class="borrow-button"
+                    id="submitLoanButton"
+                >
+                    Kirim Pengajuan
+                </button>
+
+            </form>
+
+        </div>
     </div>
 </div>
 

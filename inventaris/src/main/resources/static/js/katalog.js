@@ -1,98 +1,21 @@
 
 /* =========================
-   DATA BARANG (DUMMY)
+   DATA BARANG DARI DATABASE
 ========================= */
 
-const daftarBarang = [
-    {
-        idBarang: 1,
-        namaBarang: "Laptop ASUS TUF Gaming",
-        merek: "ASUS",
-        tipe: "TUF Gaming F15",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 5,
-        tarifPeminjaman: 50000,
-        gambar: "💻"
-    },
-    {
-        idBarang: 2,
-        namaBarang: "Proyektor Epson EB-E01",
-        merek: "Epson",
-        tipe: "EB-E01",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 3,
-        tarifPeminjaman: 75000,
-        gambar: "📽️"
-    },
-    {
-        idBarang: 3,
-        namaBarang: "Kursi Kantor",
-        merek: "Futura",
-        tipe: "Kursi Ergonomis",
-        kategori: "Furniture",
-        kondisi: "Baik",
-        stok: 8,
-        tarifPeminjaman: 10000,
-        gambar: "🪑"
-    },
-    {
-        idBarang: 4,
-        namaBarang: "Printer Canon PIXMA",
-        merek: "Canon",
-        tipe: "PIXMA",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 1,
-        tarifPeminjaman: 25000,
-        gambar: "🖨️"
-    },
-    {
-        idBarang: 5,
-        namaBarang: "Whiteboard",
-        merek: "Krisbow",
-        tipe: "Whiteboard Stand",
-        kategori: "Peralatan Kantor",
-        kondisi: "Baik",
-        stok: 10,
-        tarifPeminjaman: 15000,
-        gambar: "📋"
-    },
-    {
-        idBarang: 6,
-        namaBarang: "Mic Condenser",
-        merek: "Fifine",
-        tipe: "K669B",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 6,
-        tarifPeminjaman: 30000,
-        gambar: "🎤"
-    },
-    {
-        idBarang: 7,
-        namaBarang: "Speaker Bluetooth",
-        merek: "JBL",
-        tipe: "Portable Speaker",
-        kategori: "Elektronik",
-        kondisi: "Baik",
-        stok: 2,
-        tarifPeminjaman: 20000,
-        gambar: "🔊"
-    },
-    {
-        idBarang: 8,
-        namaBarang: "Kabel Roll",
-        merek: "Uticon",
-        tipe: "Kabel Roll 10 Meter",
-        kategori: "Lainnya",
-        kondisi: "Baik",
-        stok: 7,
-        tarifPeminjaman: 10000,
-        gambar: "🔌"
-    }
-];
+const daftarBarang = (
+    window.daftarBarangDariServer || []
+).map(barang => ({
+    idBarang: barang.idBarang,
+    namaBarang: barang.namaBarang,
+    merek: barang.merek || "-",
+    tipe: barang.tipe || "-",
+    kategori: barang.kategori?.namaKategori || "Lainnya",
+    kondisi: barang.kondisi || "-",
+    stok: Number(barang.stok || 0),
+    tarifPeminjaman: Number(barang.tarifPeminjaman || 0),
+    gambar: "📦"
+}));
 
 
 /* =========================
@@ -366,43 +289,6 @@ filterButton.addEventListener("click", () => {
 
 });
 
-
-/* =========================
-   BORROW BUTTON
-========================= */
-
-productGrid.addEventListener("click", event => {
-
-    const button = event.target.closest(".borrow-button");
-
-    if (!button || button.disabled) {
-        return;
-    }
-
-    const idBarang = Number(button.dataset.id);
-
-    const barang = daftarBarang.find(
-        item => item.idBarang === idBarang
-    );
-
-    if (barang) {
-
-        alert(
-            `Anda memilih ${barang.namaBarang}.\n\n` +
-            `Pengajuan peminjaman akan diintegrasikan ` +
-            `dengan backend pada tahap berikutnya.`
-        );
-
-    }
-
-});
-
-
-/* =========================
-   INITIAL DISPLAY
-========================= */
-
-filterDanSortBarang();
 /* =========================
    MODAL DETAIL BARANG
 ========================= */
@@ -421,8 +307,263 @@ const modalStock = document.getElementById("modalStock");
 const modalPrice = document.getElementById("modalPrice");
 const modalBorrowButton = document.getElementById("modalBorrowButton");
 
+/* =========================
+   MODAL FORM PEMINJAMAN
+========================= */
+
+const loanModal = document.getElementById("loanModal");
+const closeLoanModal = document.getElementById("closeLoanModal");
+
+const loanForm = document.getElementById("loanForm");
+const loanItemName = document.getElementById("loanItemName");
+const loanOrganization = document.getElementById("loanOrganization");
+const loanReturnDate = document.getElementById("loanReturnDate");
+const loanQuantity = document.getElementById("loanQuantity");
+const loanMessage = document.getElementById("loanMessage");
+const submitLoanButton = document.getElementById("submitLoanButton");
+
 let barangTerpilih = null;
 
+/* =========================
+   MEMBUKA FORM PEMINJAMAN
+========================= */
+
+function bukaFormPeminjaman(barang) {
+
+    if (!barang || barang.stok <= 0) {
+        return;
+    }
+
+    barangTerpilih = barang;
+
+    // Tutup modal detail jika sedang terbuka
+    detailModal.classList.remove("show");
+
+    // Isi nama barang
+    loanItemName.textContent = barang.namaBarang;
+
+    // Atur batas jumlah barang
+    loanQuantity.value = 1;
+    loanQuantity.min = 1;
+    loanQuantity.max = barang.stok;
+
+    // Atur tanggal minimal menjadi hari ini
+    const sekarang = new Date();
+    const tahun = sekarang.getFullYear();
+    const bulan = String(sekarang.getMonth() + 1).padStart(2, "0");
+    const tanggal = String(sekarang.getDate()).padStart(2, "0");
+
+    const hariIni = `${tahun}-${bulan}-${tanggal}`;
+
+    loanReturnDate.min = hariIni;
+    loanReturnDate.value = "";
+
+    loanMessage.textContent = "";
+
+    // Tampilkan form
+    loanModal.classList.add("show");
+}
+
+/* =========================
+   BORROW BUTTON DI KARTU
+========================= */
+
+productGrid.addEventListener("click", event => {
+
+    const button = event.target.closest(".borrow-button");
+
+    if (!button || button.disabled) {
+        return;
+    }
+
+    const idBarang = Number(button.dataset.id);
+
+    const barang = daftarBarang.find(
+        item => item.idBarang === idBarang
+    );
+
+    if (barang) {
+        bukaFormPeminjaman(barang);
+    }
+
+});
+
+/* =========================
+   BORROW BUTTON DI MODAL
+========================= */
+
+modalBorrowButton.addEventListener("click", () => {
+
+    if (!barangTerpilih || barangTerpilih.stok === 0) {
+        return;
+    }
+
+    bukaFormPeminjaman(barangTerpilih);
+
+});
+
+/* =========================
+   MEMUAT ORGANISASI
+========================= */
+
+async function muatOrganisasi() {
+
+    try {
+
+        const response = await fetch(
+            "/api/organisasi-peminjam"
+        );
+
+        if (!response.ok) {
+            throw new Error("Gagal mengambil data organisasi");
+        }
+
+        const daftarOrganisasi = await response.json();
+
+        loanOrganization.innerHTML = `
+            <option value="">
+                Pilih organisasi
+            </option>
+        `;
+
+        daftarOrganisasi.forEach(organisasi => {
+
+            const option = document.createElement("option");
+
+            option.value = organisasi.idOrganisasi;
+            option.textContent = organisasi.namaOrganisasi;
+
+            loanOrganization.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        loanOrganization.innerHTML = `
+            <option value="">
+                Gagal memuat organisasi
+            </option>
+        `;
+
+        loanMessage.textContent =
+            "Data organisasi gagal dimuat. Coba refresh halaman.";
+
+        console.error(error);
+
+    }
+
+}
+
+muatOrganisasi();
+
+/* =========================
+   SUBMIT FORM PEMINJAMAN
+========================= */
+
+loanForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!barangTerpilih) {
+        return;
+    }
+
+    const idOrganisasi = Number(loanOrganization.value);
+    const tanggalKembali = loanReturnDate.value;
+    const jumlah = Number(loanQuantity.value);
+
+    // Validasi jumlah
+    if (
+        jumlah < 1 ||
+        jumlah > barangTerpilih.stok
+    ) {
+        loanMessage.textContent =
+            `Jumlah harus antara 1 sampai ${barangTerpilih.stok}.`;
+
+        return;
+    }
+
+    if (!idOrganisasi || !tanggalKembali) {
+        loanMessage.textContent =
+            "Organisasi dan tanggal kembali wajib diisi.";
+
+        return;
+    }
+
+    const dataPengajuan = {
+        idOrganisasi: idOrganisasi,
+        tanggalRencanaKembali: tanggalKembali,
+        daftarBarang: {
+            [barangTerpilih.idBarang]: jumlah
+        }
+    };
+
+    try {
+
+        submitLoanButton.disabled = true;
+        submitLoanButton.textContent = "Mengirim...";
+        loanMessage.textContent = "";
+
+        const response = await fetch(
+            "/api/peminjaman/ajukan",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dataPengajuan)
+            }
+        );
+
+        const hasil = await response.text();
+
+        if (!response.ok) {
+            throw new Error(
+                hasil || "Pengajuan peminjaman gagal."
+            );
+        }
+
+        loanMessage.textContent =
+            "Pengajuan peminjaman berhasil dikirim!";
+
+        loanForm.reset();
+
+        // Tutup form setelah berhasil
+        loanModal.classList.remove("show");
+
+        alert("Pengajuan peminjaman berhasil dikirim!");
+
+    } catch (error) {
+
+        loanMessage.textContent =
+            error.message || "Terjadi kesalahan saat mengirim pengajuan.";
+
+        console.error(error);
+
+    } finally {
+
+        submitLoanButton.disabled = false;
+        submitLoanButton.textContent = "Kirim Pengajuan";
+
+    }
+
+});
+
+/* =========================
+   MENUTUP FORM PEMINJAMAN
+========================= */
+
+closeLoanModal.addEventListener("click", () => {
+    loanModal.classList.remove("show");
+});
+
+loanModal.addEventListener("click", event => {
+
+    if (event.target === loanModal) {
+        loanModal.classList.remove("show");
+    }
+
+});
 
 /* MEMBUKA DETAIL BARANG */
 
@@ -486,7 +627,6 @@ productGrid.addEventListener("click", event => {
 
 });
 
-
 /* MENUTUP MODAL */
 
 function tutupModal() {
@@ -494,7 +634,6 @@ function tutupModal() {
 }
 
 closeModal.addEventListener("click", tutupModal);
-
 
 /* KLIK AREA LUAR MODAL */
 
@@ -506,31 +645,18 @@ detailModal.addEventListener("click", event => {
 
 });
 
+/* =========================
+   INITIAL DISPLAY
+========================= */
 
-/* TOMBOL ESC */
+filterDanSortBarang();
 
 document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
         tutupModal();
+        loanModal.classList.remove("show");
     }
 
 });
 
-
-/* TOMBOL PEMINJAMAN DI MODAL */
-
-modalBorrowButton.addEventListener("click", () => {
-
-    if (!barangTerpilih || barangTerpilih.stok === 0) {
-        return;
-    }
-
-    alert(
-        `Anda memilih ${barangTerpilih.namaBarang}.\n\n` +
-        `Form pengajuan peminjaman akan dibuat pada tahap berikutnya.`
-    );
-
-    tutupModal();
-
-});

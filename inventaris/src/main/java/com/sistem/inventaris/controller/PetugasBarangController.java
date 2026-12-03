@@ -61,6 +61,37 @@ public class PetugasBarangController {
         return "redirect:/petugas/inventarisHMJTI";
     }
 
+
+    @PostMapping({"/petugas/barang/{id}/tambah-stok", "/petugas/inventarisHMJTI/{id}/tambah-stok"})
+    public String tambahStok(@PathVariable Integer id,
+                             @RequestParam(required = false) Integer jumlahTambahan,
+                             RedirectAttributes redirectAttributes) {
+        if (jumlahTambahan == null || jumlahTambahan <= 0) {
+            redirectAttributes.addFlashAttribute("pesanError",
+                    "Jumlah tambahan stok harus berupa bilangan bulat lebih dari 0.");
+            return "redirect:/petugas/inventarisHMJTI";
+        }
+
+        Barang barang = barangService.getBarangById(id);
+        int stokSaatIni = barang.getStok() == null ? 0 : barang.getStok();
+        final int stokBaru;
+        try {
+            stokBaru = Math.addExact(stokSaatIni, jumlahTambahan);
+        } catch (ArithmeticException ex) {
+            redirectAttributes.addFlashAttribute("pesanError",
+                    "Jumlah stok terlalu besar.");
+            return "redirect:/petugas/inventarisHMJTI";
+        }
+
+        barang.setStok(stokBaru);
+        barangService.saveBarang(barang);
+
+        redirectAttributes.addFlashAttribute("pesanSukses",
+                "Stok " + barang.getNamaBarang() + " berhasil ditambah "
+                        + jumlahTambahan + " unit. Stok sekarang " + stokBaru + " unit.");
+        return "redirect:/petugas/inventarisHMJTI";
+    }
+
     @PostMapping({"/petugas/barang/{id}/tarif", "/petugas/inventarisHMJTI/{id}/tarif"})
     public String updateTarif(@PathVariable Integer id,
                              @RequestParam BigDecimal tarifPeminjaman,

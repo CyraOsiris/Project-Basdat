@@ -45,7 +45,7 @@
           <td><span class="request-id" th:text="|#${denda.peminjaman.idPeminjaman}|">#1</span><small class="fine-paid-date" th:text="|Kembali ${#temporals.format(denda.peminjaman.tanggalPengembalianAktual,'dd MMM yyyy')}|">Tanggal kembali</small></td>
           <td><b th:text="|${denda.jumlahHariTerlambat} hari|">1 hari</b></td>
           <td th:text="|${denda.jumlahUnit} unit|">1 unit</td>
-          <td class="fine-money">Rp <span th:text="${#numbers.formatDecimal(denda.totalDenda, 1, 0, 'POINT', 'COMMA')}">1.000</span></td>
+          <td class="fine-money">Rp <span th:text="${#numbers.formatDecimal(denda.totalDenda, 1, 'POINT', 0, 'COMMA')}">1.000</span></td>
           <td><span class="status-pill" th:classappend="${denda.statusPembayaran == 'Lunas' ? ' status-approved' : ' status-pending'}" th:text="${denda.statusPembayaran}">Belum Dibayar</span><small class="fine-paid-date" th:if="${denda.tanggalPembayaran != null}" th:text="|Dibayar ${#temporals.format(denda.tanggalPembayaran,'dd MMM yyyy')}|">Tanggal bayar</small></td>
           <td class="fine-actions"><form th:if="${denda.statusPembayaran != 'Lunas'}" method="post" th:action="@{/petugas/denda/{id}/lunas(id=${denda.idDenda})}" onsubmit="return confirm('Konfirmasi pembayaran denda ini sudah diterima?');"><button class="request-btn request-btn-approve" type="submit">✓ Tandai Lunas</button></form><span class="request-processed" th:if="${denda.statusPembayaran == 'Lunas'}">Sudah lunas</span></td>
         </tr>

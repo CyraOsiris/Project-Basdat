@@ -24,8 +24,12 @@
     .tarif-current{font-weight:800;color:#302b48;white-space:nowrap}
     .tarif-save{height:37px;padding:0 12px;border:0;border-radius:9px;background:#eee9fa;color:#6b4bb8;font-size:10px;font-weight:800;cursor:pointer}
     .tarif-save:hover{background:#e4daf8}
+    .stock-form{display:flex;align-items:center;gap:8px;min-width:190px}
+    .stock-form input{height:37px;width:82px;border:1px solid #e6e0f0;border-radius:9px;background:#fff;padding:0 10px;color:#514967;font-size:11px}
+    .stock-save{height:37px;padding:0 12px;border:0;border-radius:9px;background:#e8f6ee;color:#24784b;font-size:10px;font-weight:800;cursor:pointer}
+    .stock-save:hover{background:#d8efdf}
     .inventory-empty{padding:45px 20px;text-align:center;color:#8e879f;font-size:12px}
-    @media(max-width:720px){.condition-form,.tarif-form{flex-direction:column;align-items:stretch;min-width:145px}.condition-form select,.condition-save,.tarif-form input,.tarif-save{width:100%}.tarif-input-wrap{justify-content:space-between}}
+    @media(max-width:720px){.condition-form,.tarif-form,.stock-form{flex-direction:column;align-items:stretch;min-width:145px}.condition-form select,.condition-save,.tarif-form input,.tarif-save,.stock-form input,.stock-save{width:100%}.tarif-input-wrap{justify-content:space-between}}
   </style>
 </head>
 <body class="dashboard-page">
@@ -56,7 +60,7 @@
       <section class="inventory-table-card">
         <div class="table-scroll">
           <table class="inventory-table">
-            <thead><tr><th>BARANG</th><th>KATEGORI</th><th>STOK</th><th>KONDISI SAAT INI</th><th>UBAH KONDISI</th><th>TARIF SAAT INI</th><th>EDIT TARIF (RP)</th></tr></thead>
+            <thead><tr><th>BARANG</th><th>KATEGORI</th><th>STOK</th><th>KONDISI SAAT INI</th><th>UBAH KONDISI</th><th>TARIF SAAT INI</th><th>EDIT TARIF (RP)</th><th>TAMBAH STOK</th></tr></thead>
             <tbody>
               <tr th:each="barang : ${daftarBarang}">
                 <td><span class="inventory-name" th:text="${barang.namaBarang}">Nama barang</span><span class="inventory-sub" th:text="|${barang.merek != null ? barang.merek : 'Tanpa merek'} · ${barang.tipe != null ? barang.tipe : '-'}|">Merek · Tipe</span></td>
@@ -85,8 +89,15 @@
                     <button class="tarif-save" type="submit" onclick="return confirm('Simpan perubahan tarif barang ini? Riwayat peminjaman lama tidak berubah.')">Simpan</button>
                   </form>
                 </td>
+                <td>
+                  <form class="stock-form" method="post" th:action="@{/petugas/inventarisHMJTI/{id}/tambah-stok(id=${barang.idBarang})}">
+                    <label class="sr-only" th:for="|stok-tambahan-${barang.idBarang}|">Jumlah stok yang ditambahkan</label>
+                    <input type="number" name="jumlahTambahan" min="1" step="1" required th:id="|stok-tambahan-${barang.idBarang}|" placeholder="Jumlah" aria-label="Jumlah stok tambahan">
+                    <button class="stock-save" type="submit" onclick="return confirm('Tambahkan stok barang ini?')">+ Tambah</button>
+                  </form>
+                </td>
               </tr>
-              <tr th:if="${#lists.isEmpty(daftarBarang)}"><td colspan="7" class="inventory-empty">Belum ada barang yang terdaftar.</td></tr>
+              <tr th:if="${#lists.isEmpty(daftarBarang)}"><td colspan="8" class="inventory-empty">Belum ada barang yang terdaftar.</td></tr>
             </tbody>
           </table>
         </div>

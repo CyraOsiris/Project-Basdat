@@ -16,7 +16,7 @@ Aplikasi web untuk mengelola inventaris barang serta proses pengajuan, persetuju
 
 ## Teknologi
 
-- Java 25
+- Java 26
 - Spring Boot 4.2.0
 - Spring MVC
 - Spring Data JPA / Hibernate

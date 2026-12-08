@@ -1,6 +1,6 @@
-# Sistem Inventaris dan Peminjaman HMJ TI
+# Sistem Inventaris dan Peminjaman 
 
-Aplikasi web untuk mengelola inventaris barang serta proses pengajuan, persetujuan, dan pengembalian barang pada HMJ Teknik Informatika. Proyek ini dikembangkan sebagai tugas kelompok mata kuliah Basis Data.
+Aplikasi web untuk mengelola inventaris barang serta proses pengajuan, persetujuan, dan pengembalian barang. Proyek ini dikembangkan sebagai tugas kelompok mata kuliah Basis Data.
 
 ## Fitur
 
@@ -16,7 +16,7 @@ Aplikasi web untuk mengelola inventaris barang serta proses pengajuan, persetuju
 
 ## Teknologi
 
-- Java 25
+- Java 26
 - Spring Boot 4.2.0
 - Spring MVC
 - Spring Data JPA / Hibernate
@@ -67,8 +67,8 @@ Pastikan tabel-tabel yang dibutuhkan aplikasi sudah dibuat sesuai rancangan data
 Konfigurasi default aplikasi menggunakan:
 
 ```text
-DB_URL=jdbc:mysql://localhost:3306/inventaris_hmj_ti
-DB_USERNAME=inventaris_app
+DB_URL=jdbc:mysql://localhost:3306/DB_Name
+DB_USERNAME=<nama database>
 DB_PASSWORD=<password database>
 ```
 

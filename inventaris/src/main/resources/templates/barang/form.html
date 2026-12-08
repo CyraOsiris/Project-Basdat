@@ -9,7 +9,46 @@
 </head>
 <body class="dashboard-page">
   <div class="dashboard-layout">
-    <aside class="sidebar" id="sidebar"><a class="brand-lockup sidebar-brand" th:href="@{/petugas/dashboard}"><span class="brand-mark">i</span><span>INVENTARIS<span class="brand-sub">HMJ TEKNIK INFORMATIKA</span></span></a><div class="sidebar-label">MENU UTAMA</div><nav class="side-nav"><a class="side-link" th:href="@{/petugas/dashboard}"><span class="nav-icon">▦</span><span>Dashboard</span></a><a class="side-link" th:href="@{/petugas/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Kelola Barang</span></a><a class="side-link" th:href="@{/inventarisHMJTI}"><span class="nav-icon">▤</span><span>Katalog Konsumen</span><span class="side-external">↗</span></a><a class="side-link active" th:href="@{/inventarisHMJTI/tambah}"><span class="nav-icon">＋</span><span>Tambah Barang</span></a></nav><div class="sidebar-divider"></div><a class="side-link" th:href="@{/petugas/logout}"><span class="nav-icon">⇥</span><span>Keluar</span></a><div class="sidebar-bottom-card"><div class="sidebar-mini-icon">✦</div><strong>Inventaris terjaga</strong><p>Pastikan data barang selalu diperbarui.</p></div><div class="sidebar-footer">Sistem Inventaris HMJ TI <span>v1.0</span></div></aside>
+    <aside class="sidebar" id="sidebar"><a class="brand-lockup sidebar-brand" th:href="@{/petugas/dashboard}"><span class="brand-mark">i</span><span>INVENTARIS<span class="brand-sub">HMJ TEKNIK INFORMATIKA</span></span></a><div class="sidebar-label">MENU UTAMA</div>
+<nav class="side-nav">
+    <a class="side-link" th:href="@{/petugas/dashboard}">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+    </a>
+
+    <a class="side-link" th:href="@{/petugas/inventarisHMJTI}">
+        <span class="nav-icon">▤</span>
+        <span>Kelola Barang</span>
+    </a>
+
+    <a class="side-link" th:href="@{/inventarisHMJTI}">
+        <span class="nav-icon">▤</span>
+        <span>Katalog Konsumen</span>
+        <span class="side-external">↗</span>
+    </a>
+
+    <a class="side-link active" th:href="@{/inventarisHMJTI/tambah}">
+        <span class="nav-icon">＋</span>
+        <span>Tambah Barang</span>
+    </a>
+
+    <a class="side-link" th:href="@{/petugas/pengajuan}">
+        <span class="nav-icon">▣</span>
+        <span>Pengajuan</span>
+        <span class="nav-count" th:text="${jumlahPengajuan}">0</span>
+    </a>
+
+    <a class="side-link" th:href="@{/petugas/pengembalian}">
+        <span class="nav-icon">↩</span>
+        <span>Pengembalian</span>
+    </a>
+
+    <a class="side-link" th:href="@{/petugas/denda}">
+        <span class="nav-icon">＄</span>
+        <span>Denda</span>
+    </a>
+</nav>
+<div class="sidebar-divider"></div><a class="side-link" th:href="@{/petugas/logout}"><span class="nav-icon">⇥</span><span>Keluar</span></a><div class="sidebar-bottom-card"><div class="sidebar-mini-icon">✦</div><strong>Inventaris terjaga</strong><p>Pastikan data barang selalu diperbarui.</p></div><div class="sidebar-footer">Sistem Inventaris HMJ TI <span>v1.0</span></div></aside>
     <main class="dashboard-main"><header class="topbar"><button class="mobile-menu" type="button" data-sidebar-toggle>☰</button><div class="breadcrumb">Portal Petugas <span>/</span> <strong>Tambah Barang</strong></div><div class="topbar-right"><a class="today-chip" th:href="@{/petugas/dashboard}">← Kembali ke dashboard</a></div></header><div class="dashboard-content"><div class="item-form-wrap"><div class="item-form-head"><span class="eyebrow">DATA INVENTARIS</span><h1 th:text="${barang.idBarang == null ? 'Tambah barang baru' : 'Perbarui data barang'}">Tambah barang baru</h1><p>Lengkapi informasi barang sesuai data inventaris.</p></div><div class="item-form-card"><form th:action="@{/inventarisHMJTI/simpan}" th:object="${barang}" method="post"><input type="hidden" th:field="*{idBarang}"><div class="item-form-grid"><div class="item-field"><label for="namaBarang">Nama barang *</label><input id="namaBarang" th:field="*{namaBarang}" required maxlength="100" placeholder="Contoh: Kamera DSLR"></div><div class="item-field"><label for="kategori">Kategori *</label><select id="kategori" th:field="*{kategori.idKategori}" required><option value="" disabled>Pilih kategori</option><option th:each="k : ${daftarKategori}" th:value="${k.idKategori}" th:text="${k.namaKategori}"></option></select></div><div class="item-field"><label for="merek">Merek</label><input id="merek" th:field="*{merek}" maxlength="50" placeholder="Nama merek"></div><div class="item-field"><label for="tipe">Tipe / model</label><input id="tipe" th:field="*{tipe}" maxlength="50" placeholder="Tipe atau model"></div><div class="item-field"><label for="kondisi">Kondisi barang</label><select id="kondisi" th:field="*{kondisi}"><option value="">Pilih kondisi</option><option value="Baik">Baik</option><option value="Perlu Perbaikan">Perlu Perbaikan</option><option value="Rusak">Rusak</option></select></div><div class="item-field"><label for="stok">Jumlah stok *</label><input id="stok" type="number" min="0" th:field="*{stok}" required placeholder="Jumlah unit"></div><div class="item-field"><label for="tarifPeminjaman">Tarif peminjaman (Rp)</label><input id="tarifPeminjaman" type="number" min="0" step="0.01" th:field="*{tarifPeminjaman}" placeholder="0"></div></div><div class="item-form-actions"><a class="item-cancel" th:href="@{/petugas/dashboard}">Batal</a><button class="item-save" type="submit">Simpan barang <span style="margin-left:12px">→</span></button></div></form></div></div></div></main>
   </div><div class="sidebar-scrim" data-sidebar-close></div><script th:src="@{/js/petugas-portal.js}"></script>
 </body></html>

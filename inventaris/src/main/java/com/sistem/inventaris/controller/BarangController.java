@@ -48,9 +48,16 @@ public class BarangController {
 
     // Menampilkan form tambah barang
     @GetMapping({"/barang/tambah", "/inventarisHMJTI/tambah"})
-    public String tambah(Model model) {
+    public String tambah(
+            @RequestParam(required = false) Integer kategoriId,
+            Model model) {
 
-        model.addAttribute("barang", new Barang());
+        Barang barang = new Barang();
+        if (kategoriId != null) {
+            kategoriBarangRepository.findById(kategoriId)
+                    .ifPresent(barang::setKategori);
+        }
+        model.addAttribute("barang", barang);
 
         List<KategoriBarang> daftarKategori =
                 kategoriBarangRepository.findAll();

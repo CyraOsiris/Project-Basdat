@@ -36,6 +36,26 @@ public class KategoriBarangService {
         return kategoriBarangRepository.save(kategori);
     }
 
+    // Membuat kategori baru dengan validasi nama
+    public KategoriBarang tambahKategori(String namaKategori) {
+        if (namaKategori == null || namaKategori.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama kategori wajib diisi.");
+        }
+
+        String namaBersih = namaKategori.trim();
+        if (namaBersih.length() > 100) {
+            throw new IllegalArgumentException("Nama kategori maksimal 100 karakter.");
+        }
+
+        if (kategoriBarangRepository.existsByNamaKategoriIgnoreCase(namaBersih)) {
+            throw new IllegalArgumentException("Kategori \"" + namaBersih + "\" sudah tersedia.");
+        }
+
+        KategoriBarang kategori = new KategoriBarang();
+        kategori.setNamaKategori(namaBersih);
+        return kategoriBarangRepository.save(kategori);
+    }
+
     // Menghapus kategori
     public void deleteKategori(Integer id) {
         if (!kategoriBarangRepository.existsById(id)) {

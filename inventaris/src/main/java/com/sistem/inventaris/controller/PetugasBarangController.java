@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.sistem.inventaris.config.PetugasAuthInterceptor;
 import com.sistem.inventaris.model.Barang;
 import com.sistem.inventaris.service.BarangService;
+import com.sistem.inventaris.service.KategoriBarangService;
 
 @Controller
 public class PetugasBarangController {
@@ -29,9 +30,13 @@ public class PetugasBarangController {
     );
 
     private final BarangService barangService;
+    private final KategoriBarangService kategoriBarangService;
 
-    public PetugasBarangController(BarangService barangService) {
+    public PetugasBarangController(
+            BarangService barangService,
+            KategoriBarangService kategoriBarangService) {
         this.barangService = barangService;
+        this.kategoriBarangService = kategoriBarangService;
     }
 
     @GetMapping({"/petugas/barang", "/petugas/inventarisHMJTI"})
@@ -40,6 +45,22 @@ public class PetugasBarangController {
         model.addAttribute("namaPetugas",
                 session.getAttribute(PetugasAuthInterceptor.SESSION_NAMA));
         return "petugas/barang";
+    }
+
+
+    @PostMapping("/petugas/inventarisHMJTI/kategori/tambah")
+    public String tambahKategori(@RequestParam String namaKategori,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            var kategori = kategoriBarangService.tambahKategori(namaKategori);
+            redirectAttributes.addFlashAttribute("pesanKategoriSukses",
+                    "Kategori \"" + kategori.getNamaKategori()
+                            + "\" berhasil ditambahkan. Silakan pilih pada daftar kategori.");
+            return "redirect:/inventarisHMJTI/tambah?kategoriId=" + kategori.getIdKategori();
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("pesanKategoriError", ex.getMessage());
+            return "redirect:/inventarisHMJTI/tambah";
+        }
     }
 
     @PostMapping({"/petugas/barang/{id}/kondisi", "/petugas/inventarisHMJTI/{id}/kondisi"})
